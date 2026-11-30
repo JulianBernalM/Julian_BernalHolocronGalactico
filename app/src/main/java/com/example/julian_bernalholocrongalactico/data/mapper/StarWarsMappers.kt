@@ -2,8 +2,10 @@
 package com.example.julian_bernalholocrongalactico.data.mapper
 
 import com.example.julian_bernalholocrongalactico.data.model.DetallePersonaje
+import com.example.julian_bernalholocrongalactico.data.model.PaginaPersonajes
 import com.example.julian_bernalholocrongalactico.data.model.Personaje
 import com.example.julian_bernalholocrongalactico.data.model.Pelicula
+import com.example.julian_bernalholocrongalactico.data.remote.dto.PageDto
 import com.example.julian_bernalholocrongalactico.data.remote.dto.PersonajeDto
 import com.example.julian_bernalholocrongalactico.data.remote.dto.PlanetaDto
 import com.example.julian_bernalholocrongalactico.data.remote.dto.PeliculaDto
@@ -34,6 +36,14 @@ fun PersonajeDto.toPersonaje(): Personaje {
         id = url.idDesdeUrl(),
         nombre = name,
         genero = gender
+    )
+}
+
+
+fun PageDto<PersonajeDto>.toPaginaPersonajes(): PaginaPersonajes {
+    return PaginaPersonajes(
+        personajes = results.map { it.toPersonaje() },
+        hayMas = next != null
     )
 }
 
