@@ -8,6 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.initializer
+
 class DetalleViewModel(
     private val repository: StarWarsRepository
 ) : ViewModel() {
@@ -64,5 +68,19 @@ class DetalleViewModel(
 
         idCargando = null
         cargarDetalle(id)
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    val repository =
+                        com.example.julian_bernalholocrongalactico
+                            .di.AppContainer()
+                            .repository
+
+                    DetalleViewModel(repository)
+                }
+            }
     }
 }

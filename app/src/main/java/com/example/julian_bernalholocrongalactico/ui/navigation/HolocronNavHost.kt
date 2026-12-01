@@ -17,7 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-
+import com.example.julian_bernalholocrongalactico.ui.detalle.DetalleNavigationScreen
 // Importamos la pantalla REAL de personajes
 import com.example.julian_bernalholocrongalactico.ui.personajes.PersonajesNavigationScreen
 
@@ -126,41 +126,6 @@ private fun HomeNavigationScreen(
             modifier = Modifier.padding(top = 8.dp)
         ) {
             Text("Películas")
-        }
-    }
-}
-
-// --------------------------------------------------
-// PANTALLA TEMPORAL DETALLE
-// --------------------------------------------------
-
-@Composable
-private fun DetalleNavigationScreen(
-    id: Int,
-    onVolver: () -> Unit
-){
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Detalle del personaje",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(
-            text = "ID del personaje: $id",
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        Button(
-            onClick = onVolver,
-            modifier = Modifier.padding(top = 24.dp)
-        ) {
-            Text("Volver")
         }
     }
 }
