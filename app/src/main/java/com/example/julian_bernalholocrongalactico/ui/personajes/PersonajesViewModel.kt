@@ -3,12 +3,16 @@ package com.example.julian_bernalholocrongalactico.ui.personajes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.ViewModelProvider
 import com.example.julian_bernalholocrongalactico.data.repository.StarWarsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.initializer
+
 
 class PersonajesViewModel(
     private val repository: StarWarsRepository
@@ -26,12 +30,11 @@ class PersonajesViewModel(
 
     private var busquedaJob: Job? = null
 
-    // Cargar la primera página
     init {
         cargarPersonajes()
     }
 
-    // Obtener personajes
+    // Cargar personajes
     fun cargarPersonajes() {
         busquedaJob?.cancel()
 
@@ -44,7 +47,6 @@ class PersonajesViewModel(
         busquedaJob = viewModelScope.launch {
             repository.obtenerPersonajes(1).fold(
                 onSuccess = { pagina ->
-
                     if (pagina.personajes.isEmpty()) {
                         _uiState.value =
                             PersonajesUiState.Empty("")
@@ -85,7 +87,6 @@ class PersonajesViewModel(
         busquedaJob = viewModelScope.launch {
             repository.buscarPersonajes(texto).fold(
                 onSuccess = { personajes ->
-
                     if (personajes.isEmpty()) {
                         _uiState.value =
                             PersonajesUiState.Empty(texto)
@@ -108,9 +109,8 @@ class PersonajesViewModel(
         }
     }
 
-    // Cargar la siguiente página
+    // Cargar más personajes
     fun cargarMasPersonajes() {
-
         val estadoActual = _uiState.value
 
         if (estadoActual !is PersonajesUiState.Success) return
@@ -126,16 +126,13 @@ class PersonajesViewModel(
         )
 
         busquedaJob = viewModelScope.launch {
-
             val siguientePagina = paginaActual + 1
 
             repository.obtenerPersonajes(siguientePagina).fold(
                 onSuccess = { nuevaPagina ->
-
                     val estado = _uiState.value
 
                     if (estado is PersonajesUiState.Success) {
-
                         paginaActual = siguientePagina
 
                         _uiState.value = estado.copy(
@@ -150,7 +147,6 @@ class PersonajesViewModel(
                     cargandoMas = false
                 },
                 onFailure = { error ->
-
                     val estado = _uiState.value
 
                     if (estado is PersonajesUiState.Success) {
@@ -174,5 +170,20 @@ class PersonajesViewModel(
         } else {
             cargarPersonajes()
         }
+    }
+
+    // Factory para crear el ViewModel
+    companion object {
+        val Factory: ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    val repository =
+                        com.example.julian_bernalholocrongalactico
+                            .di.AppContainer()
+                            .repository
+
+                    PersonajesViewModel(repository)
+                }
+            }
     }
 }

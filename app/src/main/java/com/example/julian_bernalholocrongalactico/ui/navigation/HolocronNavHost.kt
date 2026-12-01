@@ -18,6 +18,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 
+// Importamos la pantalla REAL de personajes
+import com.example.julian_bernalholocrongalactico.ui.personajes.PersonajesNavigationScreen
+
 @Composable
 fun HolocronNavHost(
     modifier: Modifier = Modifier
@@ -42,7 +45,7 @@ fun HolocronNavHost(
             )
         }
 
-        // Lista de personajes
+        // Lista REAL de personajes
         composable("personajes") {
             PersonajesNavigationScreen(
                 onDetalle = { id ->
@@ -86,9 +89,7 @@ fun HolocronNavHost(
 }
 
 // --------------------------------------------------
-// PANTALLAS TEMPORALES DE NAVEGACIÓN
-// Posteriormente serán reemplazadas por las pantallas
-// reales del proyecto.
+// PANTALLA TEMPORAL HOME
 // --------------------------------------------------
 
 @Composable
@@ -129,43 +130,9 @@ private fun HomeNavigationScreen(
     }
 }
 
-@Composable
-private fun PersonajesNavigationScreen(
-    onDetalle: (Int) -> Unit,
-    onVolver: () -> Unit
-){
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Personajes",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(
-            text = "Pantalla temporal de personajes",
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        Button(
-            onClick = { onDetalle(1) },
-            modifier = Modifier.padding(top = 24.dp)
-        ) {
-            Text("Ver detalle de Luke Skywalker")
-        }
-
-        Button(
-            onClick = onVolver,
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Text("Volver")
-        }
-    }
-}
+// --------------------------------------------------
+// PANTALLA TEMPORAL DETALLE
+// --------------------------------------------------
 
 @Composable
 private fun DetalleNavigationScreen(
@@ -197,6 +164,10 @@ private fun DetalleNavigationScreen(
         }
     }
 }
+
+// --------------------------------------------------
+// PANTALLA TEMPORAL PELÍCULAS
+// --------------------------------------------------
 
 @Composable
 private fun PeliculasNavigationScreen(
