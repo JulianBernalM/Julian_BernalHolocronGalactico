@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.viewmodel.initializer
 
 class PeliculasViewModel(
     private val repository: StarWarsRepository
@@ -48,5 +51,19 @@ class PeliculasViewModel(
 
     fun reintentar() {
         cargarPeliculas()
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory =
+            viewModelFactory {
+                initializer {
+                    val repository =
+                        com.example.julian_bernalholocrongalactico
+                            .di.AppContainer()
+                            .repository
+
+                    PeliculasViewModel(repository)
+                }
+            }
     }
 }

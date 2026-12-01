@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.example.julian_bernalholocrongalactico.ui.detalle.DetalleNavigationScreen
 // Importamos la pantalla REAL de personajes
 import com.example.julian_bernalholocrongalactico.ui.personajes.PersonajesNavigationScreen
+import com.example.julian_bernalholocrongalactico.ui.peliculas.PeliculasNavigationScreen
 
 @Composable
 fun HolocronNavHost(
@@ -130,36 +131,3 @@ private fun HomeNavigationScreen(
     }
 }
 
-// --------------------------------------------------
-// PANTALLA TEMPORAL PELÍCULAS
-// --------------------------------------------------
-
-@Composable
-private fun PeliculasNavigationScreen(
-    onVolver: () -> Unit
-){
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Películas",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
-        Text(
-            text = "Pantalla temporal de películas",
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        Button(
-            onClick = onVolver,
-            modifier = Modifier.padding(top = 24.dp)
-        ) {
-            Text("Volver")
-        }
-    }
-}
