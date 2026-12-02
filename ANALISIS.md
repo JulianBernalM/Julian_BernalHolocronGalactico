@@ -163,3 +163,42 @@ El `DetalleViewModel` conserva el estado de la pantalla durante los cambios de c
 **Evidencias:**
 - `screenshots/E5_detalle_despues_rotacion.png`
 - `screenshots/E5_logcat_sin_peticion_duplicada.png`
+
+### E6 — Comparación secuencial vs. paralelo
+
+**a) Objetivo**
+
+Comparar el tiempo de respuesta de dos estrategias de ejecución de peticiones HTTP para obtener los datos relacionados con Luke Skywalker (ID 1): ejecución secuencial y ejecución paralela mediante Kotlin Coroutines.
+
+**b) Resultados obtenidos**
+
+Se realizaron tres mediciones con cada estrategia utilizando el mismo personaje.
+
+| Intento | Secuencial (ms) | Paralelo (ms) |
+|---|---:|---:|
+| 1 | 717 | 296 |
+| 2 | 714 | 212 |
+| 3 | 667 | 331 |
+| **Promedio** | **699,33** | **279,67** |
+
+**c) Análisis de resultados**
+
+El promedio de ejecución secuencial fue de 699,33 ms, mientras que la ejecución paralela presentó un promedio de 279,67 ms.
+
+La diferencia fue de 419,66 ms, lo que representa una reducción aproximada del 60,02 % en el tiempo de carga.
+
+Estos resultados demuestran que utilizar `async` y `awaitAll()` permite ejecutar las peticiones concurrentemente, reduciendo significativamente el tiempo total de espera frente a una ejecución secuencial.
+
+**d) Comparación con la estimación del Tema 5**
+
+Los resultados experimentales permiten comprobar la ventaja de las corrutinas cuando existen varias peticiones independientes.
+
+Los tiempos pueden variar entre intentos debido a factores como la latencia de internet, la respuesta del servidor y las condiciones de ejecución del dispositivo.
+
+**e) Conclusión**
+
+La estrategia paralela obtuvo mejores resultados en las tres mediciones realizadas. Por tanto, se mantiene como la implementación seleccionada para Holocrón Galáctico.
+
+**Evidencias:**
+- `screenshots/E6_mediciones_secuenciales.png`
+- `screenshots/E6_mediciones_paralelas.png`

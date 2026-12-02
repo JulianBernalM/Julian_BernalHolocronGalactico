@@ -80,6 +80,7 @@ class StarWarsRepository(
         }
     }
 
+
     // Buscar personajes por nombre
     suspend fun buscarPersonajes(
         texto: String
