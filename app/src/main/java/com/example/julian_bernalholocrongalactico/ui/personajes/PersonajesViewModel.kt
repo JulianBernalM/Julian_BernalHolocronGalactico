@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.initializer
+import com.example.julian_bernalholocrongalactico.ui.components.aMensajeUsuario
 
 
 class PersonajesViewModel(
@@ -61,8 +62,7 @@ class PersonajesViewModel(
                 onFailure = { error ->
                     _uiState.value =
                         PersonajesUiState.Error(
-                            error.message
-                                ?: "No fue posible cargar los personajes."
+                            error.aMensajeUsuario()
                         )
                 }
             )
@@ -101,8 +101,7 @@ class PersonajesViewModel(
                 onFailure = { error ->
                     _uiState.value =
                         PersonajesUiState.Error(
-                            error.message
-                                ?: "No fue posible realizar la búsqueda."
+                            error.aMensajeUsuario()
                         )
                 }
             )
@@ -152,8 +151,7 @@ class PersonajesViewModel(
                     if (estado is PersonajesUiState.Success) {
                         _uiState.value = estado.copy(
                             cargandoMas = false,
-                            errorPaginacion = error.message
-                                ?: "No fue posible cargar más personajes."
+                            errorPaginacion = error.aMensajeUsuario()
                         )
                     }
 
