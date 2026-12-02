@@ -42,9 +42,6 @@ fun HolocronNavHost(
                 },
                 onPeliculas = {
                     navController.navigate("peliculas")
-                },
-                onRecursoInexistente = {
-                    navController.navigate("detalle/17")
                 }
             )
         }
@@ -100,7 +97,6 @@ fun HolocronNavHost(
 private fun HomeNavigationScreen(
     onPersonajes: () -> Unit,
     onPeliculas: () -> Unit,
-    onRecursoInexistente: () -> Unit
 ){
     Column(
         modifier = Modifier
@@ -131,13 +127,6 @@ private fun HomeNavigationScreen(
             modifier = Modifier.padding(top = 8.dp)
         ) {
             Text("Películas")
-        }
-
-        Button(
-            onClick = onRecursoInexistente,
-            modifier = Modifier.padding(top = 8.dp)
-        ) {
-            Text("Probar personaje inexistente (ID 17)")
         }
     }
 }
