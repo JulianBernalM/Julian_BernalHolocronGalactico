@@ -6,16 +6,132 @@ Al iniciar la aplicación sin conexión a internet y entrar en la sección Perso
 
 **b) Resultado obtenido**
 
-Al activar el modo avión, la aplicación permaneció abierta y mostró un mensaje de error indicando que no podía conectarse con el servidor SWAPI. También apareció el botón Reintentar.
+Al activar el modo avión, la aplicación permaneció abierta y detectó correctamente la ausencia de conexión con el servidor SWAPI.
 
-Después de desactivar el modo avión y pulsar Reintentar, la aplicación recuperó la conexión y cargó correctamente la lista de personajes.
+Inicialmente, el mensaje de error aparecía en inglés y mostraba información técnica de la excepción. Después de realizar una corrección en el código, se consiguió mostrar un mensaje amigable en español:
 
-**c) Errores y observaciones**
+"Sin conexión. Revisa tu internet e inténtalo de nuevo."
 
-La prueba de conexión y recuperación fue exitosa. Sin embargo, se identificó que el mensaje de error aparece en inglés y muestra información técnica. Se debe ajustar para presentar un mensaje amigable en español.
+También se comprobó que el botón Reintentar permite recuperar la información cuando se restablece la conexión.
+
+**c) Errores encontrados y solución aplicada**
+
+Se identificó que PersonajesViewModel.kt utilizaba directamente error.message para mostrar los errores. Esto provocaba que la aplicación presentara mensajes técnicos en inglés.
+
+Para solucionarlo, se realizaron los siguientes cambios:
+
+- Se agregó el import de la función aMensajeUsuario():
+
+- import com.example.julian_bernalholocrongalactico.ui.components.aMensajeUsuario
+
+- En cargarPersonajes(), se reemplazó el mensaje técnico por:
+
+error.aMensajeUsuario()
+
+- Se aplicó la misma corrección en buscarPersonajes() y cargarMasPersonajes(), para mantener un manejo uniforme de los errores.
+
+De esta manera, el ViewModel delega la conversión de las excepciones a mensajes comprensibles en la función aMensajeUsuario(), ubicada en EstadosComunes.kt.
+
+Resultado final: la aplicación permanece estable sin conexión, presenta un mensaje en español y conserva la funcionalidad de reintento.
+
+Evidencias:
+
+screenshots/E1_error_sin_internet.png
+
+screenshots/E1_recuperacion_conexion.png
+
+E1_error_sin_internet_MENSAJE_CORREGIDO.png
+
+## E2 — Se cae la red al paginar
+
+**a) Resultado esperado**
+
+Al cargar la primera página de personajes, desactivar la conexión a internet y pulsar «Cargar más personajes», se esperaba que la aplicación conservara los registros existentes y mostrara un mensaje de error de conexión, sin cerrar la aplicación ni perder la información.
+
+Después de recuperar internet y pulsar «Reintentar», se esperaba que la paginación continuara y agregara los siguientes personajes sin duplicar los anteriores.
+
+**b) Resultado obtenido**
+
+Al desactivar el modo avión y solicitar más personajes, la aplicación mostró el mensaje:
+
+"Sin conexión. Revisa tu internet e inténtalo de nuevo."
+
+Los personajes que ya estaban cargados permanecieron visibles y la aplicación conservó el botón de reintento.
+
+Posteriormente, se restableció la conexión y se pulsó «Reintentar». La aplicación recuperó la comunicación con SWAPI y agregó nuevos personajes a la lista, entre ellos Anakin Skywalker y Wilhuff Tarkin.
+
+En los registros visibles no se observaron personajes duplicados.
+
+**c) Errores encontrados y solución aplicada**
+
+Se comprobó que, ante un fallo durante la paginación, la aplicación conserva la lista existente y muestra el error mediante `errorPaginacion`, sin reemplazar el estado completo de la pantalla.
+
+No fue necesario realizar modificaciones adicionales en el código para superar esta prueba.
 
 **Evidencias:**
-- `screenshots/E1_error_sin_internet.png`
-- `screenshots/E1_recuperacion_conexion.png`
+- `screenshots/E2_error_paginacion.png`
+- `screenshots/E2_recuperacion_paginacion.png`
 
-**Estado:** Prueba funcional, pendiente de ajustar el mensaje de error.
+
+## E3 — Búsqueda sin resultados
+
+**a) Resultado esperado**
+
+Al realizar una búsqueda utilizando el término `xyz`, se esperaba que la API SWAPI devolviera una lista vacía. La aplicación debía mostrar el componente `EmptyView` con un mensaje indicando que no se encontraron personajes, sin provocar errores ni mostrar una pantalla en blanco.
+
+**b) Resultado obtenido**
+
+Se escribió `xyz` en la barra de búsqueda y se pulsó el botón Buscar.
+
+La aplicación procesó la consulta y mostró correctamente el siguiente mensaje:
+
+"No encontramos personajes con 'xyz'."
+
+No se mostraron personajes ni errores técnicos. La aplicación permaneció abierta y funcional.
+
+**c) Errores encontrados y solución aplicada**
+
+No se encontraron errores durante esta prueba. El comportamiento coincidió con el resultado esperado.
+
+El ViewModel identificó que la lista recibida estaba vacía y actualizó el estado a `PersonajesUiState.Empty`, permitiendo que la interfaz mostrara el componente `EmptyView`.
+
+**Evidencia:**
+- `screenshots/E3_busqueda_sin_resultados.png`
+
+**Resultado final:** prueba superada. La búsqueda sin resultados se gestiona correctamente mediante el estado vacío de la interfaz.
+
+## E4 — Recurso inexistente (error 404)
+
+**a) Resultado esperado**
+
+Al agregar temporalmente un botón en Home que navegue a `detalle/17`, se esperaba que SWAPI respondiera con un error HTTP 404 y que la aplicación mostrara un mensaje comprensible para el usuario, sin cerrarse.
+
+**b) Resultado obtenido**
+
+Se agregó un botón temporal en la pantalla principal con el texto «Probar personaje inexistente (ID 17)».
+
+Al pulsarlo, la aplicación navegó correctamente hacia `detalle/17` y recibió el error HTTP 404 de SWAPI.
+
+Inicialmente, la pantalla mostraba el mensaje técnico «HTTP 404». Después de corregir el manejo de excepciones, la aplicación presentó correctamente el mensaje:
+
+«No encontramos ese registro en el Holocrón».
+
+La aplicación permaneció abierta y mostró el botón Reintentar.
+
+**c) Errores encontrados y solución aplicada**
+
+Se identificó que `DetalleViewModel.kt` utilizaba directamente `error.message`, provocando que se mostrara el mensaje técnico de Retrofit.
+
+Para solucionarlo:
+
+1. Se importó la función `aMensajeUsuario()` desde `ui.components`.
+2. Se modificó el bloque `onFailure` de `DetalleViewModel`.
+3. Se reemplazó `error.message` por `error.aMensajeUsuario()`.
+
+Con este cambio, los errores HTTP 404 se convierten en mensajes comprensibles para el usuario.
+
+**Evidencias:**
+- `screenshots/E4_error_404_inicial.png`
+- `screenshots/E4_recurso_inexistente_MENSAJE_CORREGIDO.png`
+
+**Resultado final:** prueba superada. La aplicación identifica correctamente los recursos inexistentes y muestra un mensaje amigable sin provocar cierres inesperados.

@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.initializer
+import com.example.julian_bernalholocrongalactico.ui.components.aMensajeUsuario
 
 class DetalleViewModel(
     private val repository: StarWarsRepository
@@ -53,8 +54,7 @@ class DetalleViewModel(
                 onFailure = { error ->
                     _uiState.value =
                         DetalleUiState.Error(
-                            error.message
-                                ?: "No fue posible cargar el personaje."
+                            error.aMensajeUsuario()
                         )
 
                     idCargando = null
