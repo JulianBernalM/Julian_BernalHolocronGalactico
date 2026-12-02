@@ -135,3 +135,31 @@ Con este cambio, los errores HTTP 404 se convierten en mensajes comprensibles pa
 - `screenshots/E4_recurso_inexistente_MENSAJE_CORREGIDO.png`
 
 **Resultado final:** prueba superada. La aplicación identifica correctamente los recursos inexistentes y muestra un mensaje amigable sin provocar cierres inesperados.
+
+## E5 — Rotación durante la carga
+
+**a) Resultado esperado**
+
+Al abrir el detalle de Luke Skywalker y rotar el dispositivo mientras aparece el indicador de carga, se esperaba que la aplicación conservara la información del personaje y evitara realizar una segunda petición innecesaria al servidor.
+
+**b) Resultado obtenido**
+
+Se abrió el detalle de Luke Skywalker (ID 1) y se rotó el emulador mientras la petición estaba en curso.
+
+La aplicación completó la carga y mostró correctamente la información del personaje en orientación horizontal. Se conservaron su nombre, altura, peso, año de nacimiento, género y planeta natal.
+
+En Logcat se registró:
+
+`Detalle 1 en 276 ms`
+
+Se observó una sola medición para la carga realizada durante esta prueba, sin evidencia de una petición duplicada provocada por la rotación.
+
+**c) Errores encontrados y solución aplicada**
+
+No se encontraron errores durante la prueba. El comportamiento coincidió con el resultado esperado.
+
+El `DetalleViewModel` conserva el estado de la pantalla durante los cambios de configuración y evita repetir la carga cuando recibe nuevamente el mismo identificador.
+
+**Evidencias:**
+- `screenshots/E5_detalle_despues_rotacion.png`
+- `screenshots/E5_logcat_sin_peticion_duplicada.png`
