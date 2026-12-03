@@ -80,7 +80,7 @@ La aplicación utilizará este campo para controlar la paginación y evitar soli
 
 Se realizó una consulta al endpoint `people/17/`, obteniendo la siguiente respuesta:
 
-```json
+
 {
   "detail": "Not found."
 }
@@ -90,21 +90,15 @@ Se realizó una consulta al endpoint `people/17/`, obteniendo la siguiente respu
 - Por lo tanto, no se debe asumir que todos los identificadores numéricos de personajes son válidos. La aplicación deberá manejar correctamente las respuestas de recursos inexistentes y evitar depender de IDs consecutivos.
 
 
+---
+
 ## 4. Orden de las películas
-El endpoint films/ devuelve seis películas. En la consulta realizada se observó que el listado comienza con el Episodio IV (A New Hope), por lo que los resultados no llegan ordenados cronológicamente por número de episodio.
+
+El endpoint `films/` devuelve seis películas. En la consulta realizada se observó que el listado comienza con el **Episodio IV (*A New Hope*)**, por lo que los resultados no llegan ordenados cronológicamente por número de episodio.
 
 El orden recibido por la API es:
+* `IV, V, VI, I, II, III`
 
-IV, V, VI, I, II, III.
+Para **Holocrón Galáctico**, las películas se mostrarán ordenadas de forma ascendente según el campo `episode_id`, presentando los episodios del **I al VI**.
 
-Para Holocrón Galáctico, las películas se mostrarán ordenadas de forma ascendente según el campo episode_id, presentando los episodios del I al VI.
-
-Este ordenamiento se realizará en la capa de datos correspondiente y no dentro de los Composables de la interfaz.
-
-
-- **3. Identificadores de personajes** → título independiente.
-- El JSON → dentro de su bloque correctamente delimitado.
-- **4. Orden de las películas** → nuevo título independiente, con separación visual.
-- Sin la sección adicional `Lo importante`.
-
-No necesitas modificar ninguna configuración de Android Studio ni del proyecto. Es únicamente una limpieza del contenido de `README.md`.
+> **Nota técnica:** Este ordenamiento se realizará en la capa de datos correspondiente y no dentro de los *Composables* de la interfaz.

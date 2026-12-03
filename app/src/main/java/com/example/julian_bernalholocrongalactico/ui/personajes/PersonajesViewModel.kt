@@ -1,19 +1,22 @@
-
 package com.example.julian_bernalholocrongalactico.ui.personajes
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.julian_bernalholocrongalactico.data.repository.StarWarsRepository
+import com.example.julian_bernalholocrongalactico.ui.components.aMensajeUsuario
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.lifecycle.viewmodel.initializer
-import com.example.julian_bernalholocrongalactico.ui.components.aMensajeUsuario
-
 
 class PersonajesViewModel(
     private val repository: StarWarsRepository
@@ -25,84 +28,100 @@ class PersonajesViewModel(
     val uiState: StateFlow<PersonajesUiState> =
         _uiState.asStateFlow()
 
+    // Consulta que escribe el usuario
+    private val _consulta = MutableStateFlow("")
+
     private var paginaActual = 1
     private var consultaActual = ""
     private var cargandoMas = false
-
-    private var busquedaJob: Job? = null
+    private var paginacionJob: Job? = null
 
     init {
         cargarPersonajes()
+
+        // Búsqueda automática con debounce de 500 ms
+        viewModelScope.launch {
+            _consulta
+                .drop(1)
+                .debounce(500)
+                .distinctUntilChanged()
+                .flatMapLatest { texto ->
+                    flow {
+                        consultaActual = texto
+                        paginaActual = 1
+                        cargandoMas = false
+
+                        _uiState.value = PersonajesUiState.Loading
+
+                        emit(obtenerEstadoPersonajes(texto))
+                    }
+                }
+                .collect { nuevoEstado ->
+                    _uiState.value = nuevoEstado
+                }
+        }
     }
 
-    // Cargar personajes
-    fun cargarPersonajes() {
-        busquedaJob?.cancel()
+    // Actualizar el texto de búsqueda
+    fun actualizarConsulta(texto: String) {
+        consultaActual = texto
+        paginacionJob?.cancel()
+        cargandoMas = false
+        _consulta.value = texto
+    }
 
+    // Cargar personajes inicialmente
+    fun cargarPersonajes() {
         consultaActual = ""
         paginaActual = 1
         cargandoMas = false
 
         _uiState.value = PersonajesUiState.Loading
 
-        busquedaJob = viewModelScope.launch {
-            repository.obtenerPersonajes(1).fold(
-                onSuccess = { pagina ->
-                    if (pagina.personajes.isEmpty()) {
-                        _uiState.value =
-                            PersonajesUiState.Empty("")
-                    } else {
-                        _uiState.value =
-                            PersonajesUiState.Success(
-                                personajes = pagina.personajes,
-                                hayMas = pagina.hayMas
-                            )
-                    }
-                },
-                onFailure = { error ->
-                    _uiState.value =
-                        PersonajesUiState.Error(
-                            error.aMensajeUsuario()
-                        )
-                }
-            )
+        viewModelScope.launch {
+            _uiState.value = obtenerEstadoPersonajes("")
         }
     }
 
-    // Buscar personajes
-    fun buscarPersonajes(texto: String) {
-        busquedaJob?.cancel()
+    // Obtener personajes o realizar una búsqueda
+    private suspend fun obtenerEstadoPersonajes(
+        texto: String
+    ): PersonajesUiState {
 
-        consultaActual = texto
-        paginaActual = 1
-        cargandoMas = false
-
-        if (texto.isBlank()) {
-            cargarPersonajes()
-            return
-        }
-
-        _uiState.value = PersonajesUiState.Loading
-
-        busquedaJob = viewModelScope.launch {
-            repository.buscarPersonajes(texto).fold(
-                onSuccess = { personajes ->
-                    if (personajes.isEmpty()) {
-                        _uiState.value =
-                            PersonajesUiState.Empty(texto)
+        return if (texto.isBlank()) {
+            repository.obtenerPersonajes(1).fold(
+                onSuccess = { pagina ->
+                    if (pagina.personajes.isEmpty()) {
+                        PersonajesUiState.Empty("")
                     } else {
-                        _uiState.value =
-                            PersonajesUiState.Success(
-                                personajes = personajes,
-                                hayMas = false
-                            )
+                        PersonajesUiState.Success(
+                            personajes = pagina.personajes,
+                            hayMas = pagina.hayMas
+                        )
                     }
                 },
                 onFailure = { error ->
-                    _uiState.value =
-                        PersonajesUiState.Error(
-                            error.aMensajeUsuario()
+                    PersonajesUiState.Error(
+                        error.aMensajeUsuario()
+                    )
+                }
+            )
+        } else {
+            repository.buscarPersonajes(texto).fold(
+                onSuccess = { personajes ->
+                    if (personajes.isEmpty()) {
+                        PersonajesUiState.Empty(texto)
+                    } else {
+                        PersonajesUiState.Success(
+                            personajes = personajes,
+                            hayMas = false
                         )
+                    }
+                },
+                onFailure = { error ->
+                    PersonajesUiState.Error(
+                        error.aMensajeUsuario()
+                    )
                 }
             )
         }
@@ -124,7 +143,7 @@ class PersonajesViewModel(
             errorPaginacion = null
         )
 
-        busquedaJob = viewModelScope.launch {
+        paginacionJob = viewModelScope.launch {
             val siguientePagina = paginaActual + 1
 
             repository.obtenerPersonajes(siguientePagina).fold(
@@ -161,16 +180,14 @@ class PersonajesViewModel(
         }
     }
 
-    // Reintentar
+    // Reintentar la operación actual
     fun reintentar() {
-        if (consultaActual.isNotBlank()) {
-            buscarPersonajes(consultaActual)
-        } else {
-            cargarPersonajes()
+        viewModelScope.launch {
+            _uiState.value = PersonajesUiState.Loading
+            _uiState.value = obtenerEstadoPersonajes(consultaActual)
         }
     }
 
-    // Factory para crear el ViewModel
     companion object {
         val Factory: ViewModelProvider.Factory =
             viewModelFactory {

@@ -202,3 +202,25 @@ La estrategia paralela obtuvo mejores resultados en las tres mediciones realizad
 **Evidencias:**
 - `screenshots/E6_mediciones_secuenciales.png`
 - `screenshots/E6_mediciones_paralelas.png`
+
+## Parte 7 — Reto avanzado: búsqueda en vivo con debounce
+
+Se implementó una búsqueda automática de personajes mediante
+MutableStateFlow, debounce(500), distinctUntilChanged y
+flatMapLatest.
+
+La búsqueda se ejecuta 500 ms después de que el usuario deja
+de escribir. Además, flatMapLatest permite cancelar búsquedas
+anteriores cuando se introduce una consulta nueva.
+
+### Comparación de peticiones
+
+- Sin debounce: al escribir "luke" letra por letra se pueden
+  generar 4 peticiones: l, lu, luk y luke.
+- Con debounce: si se escribe sin pausas superiores a 500 ms,
+  se genera 1 petición para la consulta final: luke.
+
+### Resultado
+
+Se eliminó el botón Buscar y se implementó la búsqueda
+automática desde el campo de texto.

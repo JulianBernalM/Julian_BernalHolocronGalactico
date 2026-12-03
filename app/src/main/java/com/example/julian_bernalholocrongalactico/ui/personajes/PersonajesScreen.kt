@@ -59,21 +59,16 @@ fun PersonajesNavigationScreen(
         ) {
             OutlinedTextField(
                 value = textoBusqueda,
-                onValueChange = { textoBusqueda = it },
+                onValueChange = {
+                    textoBusqueda = it
+                    viewModel.actualizarConsulta(it)
+                },
                 label = {
                     Text("Buscar personaje")
                 },
                 modifier = Modifier.weight(1f),
                 singleLine = true
             )
-
-            Button(
-                onClick = {
-                    viewModel.buscarPersonajes(textoBusqueda.trim())
-                }
-            ) {
-                Text("Buscar")
-            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
